@@ -1,4 +1,4 @@
-# Copyright (c) 2021-2026, Camptocamp SA
+# Copyright (c) 2021-2027, Camptocamp SA
 """The API version draft 04."""
 
 import re
@@ -167,8 +167,7 @@ class APIv4(API):
             schema.setdefault("used", set()).add("items")  # type: ignore[typeddict-item]
             schema.setdefault("used", set()).add("additionalItems")  # type: ignore[typeddict-item]
             additional_items = schema.get("additionalItems")
-            if additional_items:
-                items = [*items, additional_items]
+            tuple_items = [*items, additional_items] if additional_items else items
             inner_types = [
                 self.get_type(
                     cast(
@@ -177,10 +176,10 @@ class APIv4(API):
                     ),
                     f"{proposed_name} {nb}",
                 )
-                for nb, item in enumerate(items)
+                for nb, item in enumerate(tuple_items)
             ]
             type_: Type = TupleType(inner_types)
-            if {schema.get("minItems"), schema.get("maxItems")} - {None, len(items)}:
+            if {schema.get("minItems"), schema.get("maxItems")} - {None, len(tuple_items)}:
                 type_.set_comments(
                     [
                         "WARNING: 'items': If list, must have minItems == maxItems.",
